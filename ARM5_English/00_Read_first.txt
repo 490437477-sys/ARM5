@@ -1,0 +1,276 @@
+﻿============================================================
+     ARM5 — 5-DOF Robotic Arm. Quick Start Guide
+============================================================
+
+This guide is written for someone holding the arm for the
+first time. Work through the steps in order — each one tells you
+what a success looks like.
+
+Set your expectations first:
+  · Step 1 takes about 2 minutes, needs no software, and the arm
+    starts moving right away.
+  · Step 2 and beyond are for going deeper. You can come back
+    to them another day.
+
+
+------------------------------------------------------------
+Step 0. What is in the box
+------------------------------------------------------------
+Robotic arm            fully assembled and calibrated, no screws to turn
+9 V 2 A power adapter  powers the servos, mandatory; USB alone is not enough
+USB cable              for flashing and serial communication (a data cable,
+                       not a charge-only one)
+This guide             what you are reading now
+
+Folder layout:
+
+  00_Read_first.txt            ← you are here
+  01_Firmware\                 ← firmware source, normally left untouched
+      servo_control_serial_esp32\
+          servo_control_serial_esp32.ino   main program
+          arm_web_page.h                   Wi-Fi web interface
+                                           (must stay next to the .ino file)
+  02_Software\                 ← desktop control software
+      arm_serial_host.py       Windows desktop app (full feature set)
+      start_host.bat           double-click and it runs, no setup needed
+      arm_serial_host.html     browser version (if you would rather not install Python)
+  03_Docs\                     ← documentation
+      ARM5_User_Guide.docx          user guide
+      ARM5_User_Guide.pdf           the same, PDF (handy on a phone)
+      ARM5_Flashing_and_Wiring.docx flashing, wiring and power
+      ARM5_Flashing_and_Wiring.pdf  the same, PDF
+
+
+------------------------------------------------------------
+Step 1. Make it move (about 2 minutes, no installs)
+------------------------------------------------------------
+The firmware is already flashed at the factory; it works out of the box.
+
+1-1  Connect power
+     Plug the round connector of the 9 V 2 A adapter into the power jack
+     on the expansion board, and the adapter into a wall socket.
+     · Never power the arm from USB alone: there is not enough current,
+       the servos will jitter and the board will keep rebooting.
+     · After power-up the board LED lights up and the arm swings once
+       into its centre position.
+
+     ✔ Success: LED on, arm moved once.
+
+1-2  Join its Wi-Fi
+     The arm creates its own access point:
+         network name:  ESP32-Arm
+         password:      12345678
+     · If the phone warns "no internet, switch network?", choose
+       "Keep connection".
+     · On iPhone turn off "Wi-Fi Assist"; on Android turn off automatic
+       switching to mobile data.
+
+     ✔ Success: the network list shows "Connected".
+
+1-3  Open the control page
+     Open any browser (the built-in one, Chrome or Edge) and type the
+     address manually:  192.168.4.1
+     Digits and dots only — no "www" or anything else.
+
+     ✔ Success: a dark page opens with the title
+              "ARM5 — Wi-Fi Control" and five sliders.
+
+From here on, the arm is under your control. The next section covers
+how the page works.
+
+
+------------------------------------------------------------
+Step 1.5. How the control page works (full version)
+------------------------------------------------------------
+The page has four areas.
+
+[Left] 2D diagram
+     Drag the rings on the blue arm with the mouse (or a finger on the
+     phone) and the arm follows. This is the most intuitive way to
+     start — give it a few drags.
+
+[Centre] Trajectory (the highlight of this version)
+     You can "teach" the arm a sequence and have it repeat it:
+       Capture   store the current pose as a frame
+       Play      run through all frames in order
+       Loop      repeat endlessly — useful for a display or demo
+       Speed     1000 (fast) ~ 5000 (slow), default 2000
+       Jump / delete frame   fine-tune or remove a single frame
+       Save / Load           to a JSON file and back
+       Example   a built-in 12-frame sequence if you do not know
+                 where to start
+
+     Typical use: set 5 poses by hand, press Capture after each one,
+     then Play — the arm performs all five in sequence.
+
+[Right] Five sliders and number fields
+     Base / shoulder / elbow / wrist / gripper, one slider per channel.
+     You can also type the angle into the field, accurate to 1°.
+     The "Home 90°" button returns every joint to the 90° start pose.
+
+[Bottom] Communication log
+     Every command is logged on its own line. When contacting support,
+     a screenshot of the log is the most useful thing you can send.
+
+Angle ranges (important):
+     Base, shoulder, elbow, wrist: 0 ~ 180°
+     Gripper: 0 ~ 90°  (that is the full travel, it is not a fault)
+
+One detail worth knowing: the elbow direction is already inverted
+inside the firmware, so you always enter and read a natural angle.
+
+
+------------------------------------------------------------
+Step 2. Control from a computer (three ways, pick one)
+------------------------------------------------------------
+Connect the arm to the computer with the USB cable; Windows installs
+the driver by itself. If the computer does not react at all and no COM
+port appears in Device Manager, see the Q&A in Step 4.
+
+■ Way A: the desktop app (recommended, full feature set)
+
+   Open the 02_Software folder and double-click  start_host.bat .
+
+   It does everything for you, nothing to configure:
+     · finds the installed Python;
+     · installs the pyserial library if it is missing
+       (the first run needs internet);
+     · opens the program window.
+
+   Then: pick the port in the top drop-down (usually COM3, COM4…)
+   and press "Connect". Drag the joints on the left, record frames in
+   the middle, fine-tune angles on the right — same logic as the web page.
+
+   Things to know on the first run:
+     · the first run needs internet, afterwards it works offline;
+     · a black console window that flashes and closes by itself is
+       normal — do not close the main window;
+     · if Windows shows "Windows protected your PC", click "More info"
+       → "Run anyway" (the system flags downloaded .bat files, there is
+       no virus);
+     · if the automatic library install fails, the console prints a
+       ready-to-use command — copy and run it;
+     · without Python, install 3.10+ from python.org and tick
+       "Add python.exe to PATH"; or simply use Way C below.
+
+■ Way B: Arduino IDE Serial Monitor (simplest, text only)
+
+   Open Arduino IDE → Tools → Serial Monitor, set the speed in the
+   bottom-right corner to 9600 (not 115200, otherwise you get garbage),
+   then just type commands:
+
+       h               help and current angles
+       s               query the current five angles
+       90              all joints to 90°
+       2 45            only channel 2 (elbow) to 45°
+       90 90 90 90 45  set all five in order
+                       (base / shoulder / elbow / wrist / gripper)
+
+■ Way C: browser version (if you do not want Python)
+
+   For security reasons browsers refuse to open the html file by
+   double-click, so start a tiny local server:
+     in the 02_Software folder hold Shift and right-click →
+     "Open PowerShell window here", then type:
+         python -m http.server 8000
+     and open in Chrome or Edge:
+         http://localhost:8000/arm_serial_host.html
+   Press "Connect" and pick the device. When done, just close the black
+   window and the server stops.
+
+
+------------------------------------------------------------
+Step 3. Flashing and editing the code (optional, advanced)
+------------------------------------------------------------
+The firmware is already flashed. This step is only needed if you want to
+change the code or restore the board after a failed experiment.
+Detailed steps are in 03_Docs (ARM5_Flashing_and_Wiring.docx or .pdf);
+the essentials:
+
+3-1  Install Arduino IDE 2.x (free, arduino.cc)
+3-2  Install ESP32 support
+     In the IDE open "Boards Manager" → search esp32 →
+     install "esp32 by Espressif Systems" (hundreds of MB, be patient)
+3-3  Open the project
+     In the IDE open  01_Firmware\servo_control_serial_esp32\servo_control_serial_esp32.ino
+     ⚠ Keep the whole folder: without arm_web_page.h the build fails.
+3-4  Select board and port
+     Tools → Board → "ESP32 Dev Module"
+     Tools → Port → the one labelled CH340 or CP210x
+3-5  Press Upload (arrow pointing right, top left)
+     If it hangs at "Connecting......": hold the BOOT button on the board,
+     press Upload and release BOOT once the progress bar appears.
+3-6  After flashing the board restarts and the arm returns to centre —
+     that means it worked.
+
+Rule of thumb: change the code freely; if you break it, copy the
+01_Firmware folder back and flash again.
+
+
+------------------------------------------------------------
+Step 4. If something does not work — start here
+------------------------------------------------------------
+Q: The Serial Monitor shows garbage or question marks.
+A: Wrong baud rate. Set 9600 — both in the code setting and in the
+   drop-down in the bottom-right corner.
+
+Q: Commands are sent but the servos do not move, or the board reboots
+   as soon as it moves.
+A: Almost always a power problem. Use the 9 V 2 A adapter; also check
+   the 5V/3V jumper on the expansion board — it must be on 5V.
+
+Q: A joint hits the end stop and keeps buzzing.
+A: It reached the mechanical limit. Do not force it, the gears will
+   strip. Check the angle with s and back off 10~20°.
+
+Q: The page 192.168.4.1 does not open.
+A: ① make sure Wi-Fi is connected to ESP32-Arm, not to your home network;
+   ② turn off "Wi-Fi assistant" and automatic network switching on the phone;
+   ③ try another browser — some block private addresses.
+
+Q: The gripper only turns to 90° — is it broken?
+A: No, the gripper travel is 0~90°; the other four joints are 0~180°.
+
+Q: The elbow moves opposite to the angle I entered.
+A: That is by design: the inversion is done in the firmware, you enter
+   and read a natural angle.
+
+Q: The computer does not see the port / Device Manager shows a yellow "!".
+A: The CH340 driver is missing. Download CH341SER from the vendor site
+   wch.cn, install it, then replug the USB cable.
+
+Q: start_host.bat does nothing, or the black window closes immediately.
+A: No suitable Python, or PATH was not ticked during installation.
+   See the last two bullets of Way A; if you need it now, use Way C
+   (browser version).
+
+Q: The page takes a couple of seconds on first open.
+A: It is fairly large; over the access point that is normal, the page
+   has not frozen.
+
+
+------------------------------------------------------------
+Safety notes (please read)
+------------------------------------------------------------
+· Before powering up, make sure no hands or fragile objects are inside
+  the working range — the motion is quite fast.
+· Do not force the joints by hand, the gears will strip; move it only
+  with commands.
+· Unplug the power adapter when the arm is not used for a long time.
+· The gripper is rated for about 200 g.
+· This is an educational kit and a toy, not industrial equipment:
+  do not grip hot objects and do not lift heavy loads.
+
+------------------------------------------------------------
+Support
+------------------------------------------------------------
+To help us find the cause quickly, send three things:
+  1. a description (which joint, which action, any sound);
+  2. a screenshot of the log (bottom of the web page or the Arduino
+     Serial Monitor);
+  3. the IDE error text when flashing (if it does not compile).
+
+The store contact is shown on the product page of the marketplace.
+
+Enjoy it — and we would love to see photos of what your students build.
+============================================================
