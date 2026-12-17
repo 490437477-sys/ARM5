@@ -407,11 +407,12 @@ class ArmHost:
         self.num_vars = []
         self.act_labels = []
         self.name_labels = []
+        name_w = max(8, max(len(n) for n in NAMES) + 1)
 
         for i in range(5):
             name = tk.Label(p, text=NAMES[i],
                             bg=PANEL, fg=COLORS[i], font=(FONT, 9, 'bold'),
-                            width=12, anchor='w')
+                            width=name_w, anchor='w')
             name.grid(row=i + 1, column=0, sticky='w', pady=12)
             self.name_labels.append(name)
 
