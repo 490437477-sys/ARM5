@@ -405,7 +405,7 @@ class ArmHost:
         self.name_labels = []
 
         for i in range(5):
-            name = tk.Label(p, text='{} {}°'.format(NAMES[i], LIMITS[i]),
+            name = tk.Label(p, text=NAMES[i],
                             bg=PANEL, fg=COLORS[i], font=(FONT, 9, 'bold'),
                             width=12, anchor='w')
             name.grid(row=i + 1, column=0, sticky='w', pady=12)
@@ -418,9 +418,9 @@ class ArmHost:
             self.sliders.append(sc)
 
             self._btn(p, '\u221210', lambda idx=i: self.step_servo(idx, -10),
-                      padx=5, pady=4).grid(row=i + 1, column=2, padx=(0, 4))
+                      bg='#585b70', fg='#e6e9f5', bold=True, padx=6, pady=4).grid(row=i + 1, column=2, padx=(0, 4))
             self._btn(p, '+10', lambda idx=i: self.step_servo(idx, 10),
-                      padx=5, pady=4).grid(row=i + 1, column=3, padx=(0, 6))
+                      bg=ACCENT, fg=BG, bold=True, padx=6, pady=4).grid(row=i + 1, column=3, padx=(0, 6))
 
             var = tk.StringVar(value='90')
             ent = tk.Entry(p, textvariable=var, width=4, justify='center',

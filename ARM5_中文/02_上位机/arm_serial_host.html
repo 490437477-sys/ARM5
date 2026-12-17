@@ -30,7 +30,9 @@
   .row input[type=range]{flex:1 1 auto;min-width:0}
   .row input[type=number]{width:46px;flex:none;background:var(--input);border:0;color:var(--text);padding:5px;text-align:center;border-radius:6px;font-family:Consolas,monospace}
   .row button{padding:6px 8px;font-size:12px;flex:none}
-  .row button.step{padding:6px 5px;font-family:Consolas,monospace;min-width:34px}
+  .row button.step{padding:6px 5px;font-family:Consolas,monospace;min-width:34px;font-weight:bold}
+  .row button.step-dn{background:#585b70;color:#e6e9f5}
+  .row button.step-up{background:var(--accent);color:#1e1e2e}
   .arm-wrap{display:flex;justify-content:center}
   canvas#arm{background:var(--term);border-radius:10px;touch-action:none;width:100%;height:auto;display:block}
   .traj-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -257,10 +259,10 @@ function buildRows(){
   for(var i=0;i<5;i++){
     var row=document.createElement('div'); row.className='row';
     row.innerHTML =
-      '<span class="name" style="color:'+COLORS[i]+'">'+NAMES[i]+' '+LIMITS[i]+'°</span>'+
+      '<span class="name" style="color:'+COLORS[i]+'">'+NAMES[i]+'</span>'+
       '<input type="range" id="sl'+i+'" min="0" max="'+LIMITS[i]+'" value="90">'+
-      '<button id="dn'+i+'" class="ghost step" title="\u221210\u00b0">\u221210</button>'+
-      '<button id="up'+i+'" class="ghost step" title="+10\u00b0">+10</button>'+
+      '<button id="dn'+i+'" class="ghost step step-dn" title="\u221210\u00b0">\u221210</button>'+
+      '<button id="up'+i+'" class="ghost step step-up" title="+10\u00b0">+10</button>'+
       '<input type="number" id="num'+i+'" min="0" max="'+LIMITS[i]+'" value="90">'+
       '<button id="rst'+i+'" class="ghost" title="复位到 90°">↺</button>';
     box.appendChild(row);
