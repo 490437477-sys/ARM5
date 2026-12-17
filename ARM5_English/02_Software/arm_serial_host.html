@@ -23,13 +23,14 @@
   button.mauve{background:var(--mauve)}
   button:disabled{opacity:.45;cursor:not-allowed}
   main{display:grid;grid-template-columns:1fr 1fr 1.32fr;gap:14px;padding:14px}
-  section.panel{background:var(--panel);border-radius:12px;padding:14px}
+  section.panel{background:var(--panel);border-radius:12px;padding:14px;min-width:0}
   section.panel h3{margin:0 0 10px;font-size:13px;color:var(--sub)}
-  .row{display:flex;align-items:center;gap:8px;margin:11px 0}
+  .row{display:flex;align-items:center;gap:8px;margin:11px 0;flex-wrap:wrap;row-gap:6px}
   .row .name{width:112px;flex:none;font-size:12px;font-weight:bold}
   .row input[type=range]{flex:1 1 auto;min-width:0}
   .row input[type=number]{width:46px;flex:none;background:var(--input);border:0;color:var(--text);padding:5px;text-align:center;border-radius:6px;font-family:Consolas,monospace}
   .row button{padding:6px 8px;font-size:12px;flex:none}
+  .row button.step{padding:6px 5px;font-family:Consolas,monospace;min-width:34px}
   .arm-wrap{display:flex;justify-content:center}
   canvas#arm{background:var(--term);border-radius:10px;touch-action:none;width:100%;height:auto;display:block}
   .traj-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -55,7 +56,8 @@
   footer{padding:0 14px 14px}
   footer .log-bar{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   footer .log-bar .spacer{flex:1}
-  @media (max-width:1100px){main{grid-template-columns:1fr}footer .log-bar{flex-wrap:wrap}}
+  @media (max-width:1100px){main{grid-template-columns:minmax(0,1fr)}footer .log-bar{flex-wrap:wrap}}
+  @media (max-width:820px){.row{gap:6px}.row .name{width:auto;flex:0 0 auto;font-size:11px}.row input[type=range]{flex:1 1 70px;min-width:0}.row input[type=number]{width:40px}.row button.step{min-width:30px;padding:6px 3px}.row button{padding:6px 5px}}
 </style>
 </head>
 <body>
@@ -257,6 +259,8 @@ function buildRows(){
     row.innerHTML =
       '<span class="name" style="color:'+COLORS[i]+'">'+NAMES[i]+' '+LIMITS[i]+'°</span>'+
       '<input type="range" id="sl'+i+'" min="0" max="'+LIMITS[i]+'" value="90">'+
+      '<button id="dn'+i+'" class="ghost step" title="\u221210\u00b0">\u221210</button>'+
+      '<button id="up'+i+'" class="ghost step" title="+10\u00b0">+10</button>'+
       '<input type="number" id="num'+i+'" min="0" max="'+LIMITS[i]+'" value="90">'+
       '<button id="rst'+i+'" class="ghost" title="Reset to 90°">↺</button>';
     box.appendChild(row);
@@ -264,6 +268,8 @@ function buildRows(){
       $('sl'+idx).addEventListener('input',function(){onSlider(idx);});
       $('num'+idx).addEventListener('change',function(){onEntry(idx);});
       $('rst'+idx).addEventListener('click',function(){resetServo(idx);});
+      $('dn'+idx).addEventListener('click',function(){stepServo(idx,-10);});
+      $('up'+idx).addEventListener('click',function(){stepServo(idx,10);});
     })(i);
   }
 }
@@ -284,6 +290,12 @@ function onEntry(idx){
 function resetServo(idx){
   target[idx]=90; $('num'+idx).value=90; $('sl'+idx).value=90;
   sendSet(idx,90); afterTargetChange();
+}
+function stepServo(idx, delta){
+  var v=clamp(idx, target[idx]+delta);
+  if(v===target[idx]) return;
+  target[idx]=v; $('num'+idx).value=v; $('sl'+idx).value=v;
+  sendSet(idx,v); afterTargetChange();
 }
 function homeAll(){
   for(var i=0;i<5;i++){target[i]=90;$('sl'+i).value=90;$('num'+i).value=90;}

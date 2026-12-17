@@ -401,7 +401,7 @@ class ArmHost:
         p = self._panel(parent)
         p.grid(row=0, column=2, sticky='nsew')
         p.columnconfigure(1, weight=1)
-        self._h3(p, 'Servos').grid(row=0, column=0, columnspan=4, sticky='ew', pady=(0, 6))
+        self._h3(p, 'Servos').grid(row=0, column=0, columnspan=6, sticky='ew', pady=(0, 6))
 
         self.sliders = []
         self.num_vars = []
@@ -421,20 +421,25 @@ class ArmHost:
             sc.bind('<ButtonRelease-1>', lambda e: self.flush_send())
             self.sliders.append(sc)
 
+            self._btn(p, '\u221210', lambda idx=i: self.step_servo(idx, -10),
+                      padx=5, pady=4).grid(row=i + 1, column=2, padx=(0, 4))
+            self._btn(p, '+10', lambda idx=i: self.step_servo(idx, 10),
+                      padx=5, pady=4).grid(row=i + 1, column=3, padx=(0, 6))
+
             var = tk.StringVar(value='90')
             ent = tk.Entry(p, textvariable=var, width=4, justify='center',
                            bg=INPUT, fg=TEXT, insertbackground=TEXT,
                            relief='flat', bd=5, font=(MONO, 10))
-            ent.grid(row=i + 1, column=2, padx=(0, 6))
+            ent.grid(row=i + 1, column=4, padx=(0, 6))
             ent.bind('<Return>', lambda e, idx=i: self.on_entry(idx))
             ent.bind('<FocusOut>', lambda e, idx=i: self.on_entry(idx))
             self.num_vars.append(var)
 
             self._btn(p, '↺', lambda idx=i: self.reset_servo(idx), padx=7, pady=4).grid(
-                row=i + 1, column=3)
+                row=i + 1, column=5)
 
         opt = tk.Frame(p, bg=PANEL)
-        opt.grid(row=6, column=0, columnspan=4, sticky='w', pady=(14, 0))
+        opt.grid(row=6, column=0, columnspan=6, sticky='w', pady=(14, 0))
         self.auto_var = tk.BooleanVar(value=True)
         tk.Checkbutton(opt, text='Send while dragging', variable=self.auto_var,
                        command=self.on_auto, bg=PANEL, fg=TEXT,
@@ -689,6 +694,18 @@ class ArmHost:
         self.updating = False
         self.after_target_change()
         self.send_set(idx, 90)
+
+    def step_servo(self, idx, delta):
+        v = clamp(idx, self.target[idx] + delta)
+        if v == self.target[idx]:
+            return
+        self.target[idx] = v
+        self.num_vars[idx].set(str(v))
+        self.updating = True
+        self.sliders[idx].set(v)
+        self.updating = False
+        self.after_target_change()
+        self.send_set(idx, v)
 
     def home_all(self):
         for i in range(5):
